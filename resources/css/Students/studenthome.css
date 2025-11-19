@@ -1,0 +1,140 @@
+/* Container */
+.student-home-container {
+  padding: 1.5rem;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f9f9f9;
+  min-height: 100vh;
+}
+
+/* Header + Search */
+.student-home-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+@media(min-width: 768px) {
+  .student-home-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+.student-home-header .form-control {
+  padding: 0.5rem;
+  border-radius: 0.375rem;
+  border: 1px solid #ced4da;
+}
+
+.student-home-header .btn {
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.student-home-header .btn:hover {
+  opacity: 0.9;
+}
+
+/* Table */
+.student-home-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+  box-shadow: 0 0 10px rgba(0,0,0,0.05);
+  border-radius: 0.375rem;
+  overflow: hidden;
+}
+
+.student-home-table th,
+.student-home-table td {
+  padding: 0.75rem 1rem;
+  text-align: center;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.student-home-table th {
+  background-color: #343a40;
+  color: white;
+  font-weight: 600;
+}
+
+.student-home-table tbody tr:nth-child(even) {
+  background-color: #f8f9fa;
+}
+
+.student-home-table tbody tr:hover {
+  background-color: #e2e6ea;
+  transition: background 0.2s;
+}
+
+.student-home-table .badge {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+/* Buttons */
+.student-home-table .btn-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+}
+
+.student-home-table .btn-warning {
+  background-color: #ffc107;
+  color: #212529;
+}
+
+.student-home-table .btn-warning:hover {
+  background-color: #e0a800;
+}
+
+.student-home-table .btn-danger {
+  background-color: #dc3545;
+  color: white;
+}
+
+.student-home-table .btn-danger:hover {
+  background-color: #c82333;
+}
+
+/* Pagination */
+.student-home-pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.student-home-pagination .page-item {
+  list-style: none;
+}
+
+.student-home-pagination .page-link {
+  display: inline-block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  border: 1px solid #ced4da;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.student-home-pagination .page-item.active .page-link {
+  background-color: #0d6efd;
+  color: white;
+  border-color: #0d6efd;
+}
+
+.student-home-pagination .page-item.disabled .page-link {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.student-home-pagination .page-link:hover:not(:disabled) {
+  background-color: #e9ecef;
+}

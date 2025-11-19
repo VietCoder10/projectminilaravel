@@ -20,7 +20,7 @@ Route::group([ 'middleware' =>'web', // bắt buộc có để session hoạt đ
         Route::get('login',[AuthController::class,'login'])->name('login');
         Route::post('login',[AuthController::class,'postlogin'])->name('postlogin');
         //Route::post('logout',[AuthController::class,'logout'])->name('logout');
-        Route::group(['middleware'=>['auth','admin']], function(){  
+        Route::group([], function(){  
             Route::get('logout',[AuthController::class,'logout'])->name('logout');
             Route::get('dashboard',[AdminController::class, 'index'])->name('dashboard');
             Route::resource('orders',OrderController::class);

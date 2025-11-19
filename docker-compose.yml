@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  laravel:
+    build: .
+    container_name: laravel-docker
+    volumes:
+      - ./:/var/www/html   # map code để dev trực tiếp
+    ports:
+      - "9000:80"
+      - "5173:5173"   # Vite          # http://localhost:9000
+    depends_on:
+      - mysql_db
+
+  mysql_db:
+    image: mysql:8.0
+    container_name: mysql_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: projectmini
+      MYSQL_USER: laraveluser
+      MYSQL_PASSWORD: secret
+    ports:
+      - "3300:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin
+    ports:
+      - "8080:80"          # http://localhost:8080
+    environment:
+      PMA_HOST: mysql_db
+      PMA_USER: root
+      PMA_PASSWORD: root
+    depends_on:
+      - mysql_db
+
+volumes:
+  dbdata:

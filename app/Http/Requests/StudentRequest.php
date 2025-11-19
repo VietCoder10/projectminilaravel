@@ -22,11 +22,11 @@ class StudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'namestd' => 'required',
+            'namestd' => 'required|string|max: 255',
             'datestd' => 'required|date',
-            'codestd' => 'required|unique:students',
+            'codestd' => 'required|unique:students|max:11',
             'class_id' => 'required|exists:classes,class_id',
-            'image_path' => 'required|mimes:jpg,png,jpeg|max:5048',
+            'image_path' => $this->isMethod('post') ? 'required|image' : 'nullable|image|mimes:jpg,png,jpeg|max:5048',
         ];
     }
 }

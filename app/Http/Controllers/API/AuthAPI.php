@@ -24,6 +24,10 @@ class AuthAPI extends Controller
         ]);
         return response()->json(['message'=>'successfully']);
     }
+
+
+
+    
     public function postLogin(LoginRequest $request){
         $credentials = $request->only('email','password');
         if(! $token = Auth::guard('api')->attempt($credentials)){
@@ -46,6 +50,18 @@ class AuthAPI extends Controller
             'expires_in' => JWTAuth::factory()->getTTL() * 60,
         ]);
     }
+
+        public function createRefreshToken(){
+        $data = [
+            'sub'=> Auth::guard('api')->user()->id,
+            'radom'=>rand().time(),
+            'exp'=>time()+  config('jwt.refresh_ttl')
+
+        ];
+        $refreshToken = JWTAuth::getJWTProvider()->encode($data);
+        return $refreshToken;
+    }
+
     public function refresh(){
         $refreshToken = request()->refreshToken;
         try{
@@ -67,25 +83,6 @@ class AuthAPI extends Controller
         }
 
     }
-    public function createRefreshToken(){
-        $data = [
-            'sub'=> Auth::guard('api')->user()->id,
-            'radom'=>rand().time(),
-            'exp'=>time()+  config('jwt.refresh_ttl')
-
-        ];
-        $refreshToken = JWTAuth::getJWTProvider()->encode($data);
-        return $refreshToken;
-    }
-
-
-
-
-
-
-
-
-
     public function logout(Request $request){
         Auth::guard('api')->logout();
 
