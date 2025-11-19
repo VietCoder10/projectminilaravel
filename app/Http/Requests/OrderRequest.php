@@ -21,22 +21,22 @@ class OrderRequest extends FormRequest
      */
     public function rules(): array
     {
+    if ($this->isMethod('patch') || $this->isMethod('put')) {
+        // rules khi update
         return [
-            //
-            'order_name'=>'required|string',
-            'order_date'=>'required|date'
-               
+            'order_name' => 'sometimes|string',
+            'order_date' => 'sometimes|date',
+            'total' => 'sometimes|numeric',
+            'status' => 'sometimes|string',
         ];
     }
-    public function withValidator($validator ){
-        $data = $this->all();
-        return $validator->after(function($validator) use ($data){
-                preg_match('/[0-9]/',$data['order_name'], $test);
-                if(!$test){
-                    $validator->errors()->add('order_name','errors');
-                 }   
-        });
 
-
+    // rules khi create
+    return [
+        'order_name' => 'required|string',
+        'order_date' => 'required|date',
+        'total' => 'required|numeric',
+        'status' => 'required|string',
+    ];
     }
 }

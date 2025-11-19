@@ -1,4 +1,5 @@
 <?php
+use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\CheckAccessTime;
 use App\Http\Middleware\CheckRole;
@@ -27,7 +28,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         //global middleware
         //$middleware->append(CheckAccessTime::class);
-
+        $middleware->web(append: [
+            HandleInertiaRequests::class, //HandleInertiaRequests
+        ]);
         //alias middleware
         $middleware->appendToGroup('SiteAdmin',[
             \App\Http\Middleware\AdminAuthenticate::class,

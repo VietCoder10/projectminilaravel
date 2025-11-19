@@ -2,46 +2,67 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Auth\UseCase\Students\StudentCreateUseCase;
+use App\Domain\Auth\UseCase\Students\StudentDeleteUseCase;
+use App\Domain\Auth\UseCase\Students\StudentGetUserCase;
+use App\Domain\Auth\UseCase\Students\StudentShowUseCase;
+use App\Domain\Auth\UseCase\Students\StudentUpdateUseCase;
+use App\Http\Acctions\API\Auth\Students\StudentUpdateAcction;
 use App\Http\Requests\StudentRequest;
 use App\Models\Classes;
 use App\Models\StudentModel;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
+use Inertia\Inertia;
 
 class StudentController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
+    private StudentCreateUseCase $studentCreateUseCase;
+    private StudentDeleteUseCase $studentDeleteUseCase;
+    private StudentGetUserCase $studentGetUserCase;
+    private StudentUpdateUseCase $studentUpdateUseCase;
+    private StudentShowUseCase $studentShowUseCase;
+
+    public function __construct(StudentCreateUseCase $studentCreateUseCase,
+                                StudentDeleteUseCase $studentDeleteUseCase,
+                                StudentGetUserCase $studentGetUserCase,
+                                StudentUpdateUseCase $studentUpdateUseCase,
+                                StudentShowUseCase $studentShowUseCase){
+        $this->studentCreateUseCase = $studentCreateUseCase;
+        $this->studentDeleteUseCase=$studentDeleteUseCase;
+        $this->studentGetUserCase=$studentGetUserCase;
+        $this->studentShowUseCase = $studentShowUseCase;
+        $this->studentUpdateUseCase = $studentUpdateUseCase;
+
+    }
 
     public function index(Request $request)
     {
+        $students = $this->studentGetUserCase->__invoke($request);
         $keyword = $request->input('keyword', '');
-        $students = StudentModel::when($keyword,function($query, $keyword){
-        $query->where('namestd', 'like',"%$keyword%")
-            ->orWhere('codestd','like',"%$keyword%");
-        })->paginate(2);
-        //dd($student);
-        return view('students.showstd')->with('students',$students);
-    }
-    // public function search(StudentRequest $request){
-    //     $keyword = $request->keyword;
-    //     $student = StudentModel::when($keyword, function($query,$keyword){
-    //         $query->where(function($q) use ($keyword){
-    //             $q->where('namestd','like',"%$keyword%")
-    //             ->orWhere('codestd', 'like',"%$keyword%");
-    //         });
+        return Inertia::render('Student/StudentHome',[
+             // Trích array dữ liệu cho Vue
+            'students' => $students->map(fn($student) => [
+                'student_id' => $student->student_id,
+                'namestd' => $student->namestd,
+                'codestd' => $student->codestd,
+                'classes' => $student->classes,
+            ])->all(),
+            // Lấy array links pagination
+            'links' => $students->toArray()['links'],
 
-    //     });
-    //     return view('students.showstd')->with('student',$student);
-    // }
-    /**
-     * Show the form for creating a new resource.
-     */
+            'keyword' => $keyword,
+        ]);
+    }
     public function create()
     {
         $classes = Classes::all();
-        return view('students.createstd')->with('class', $classes);
+        return Inertia::render('Student/CreateStudent',[
+            'classes'=> $classes
+        ]);
     }
 
     /**
@@ -49,24 +70,9 @@ class StudentController extends Controller
      */
     public function store(StudentRequest $request)
     {
-        $data = [
-            'namestd' => $request->input('namestd'),
-            'datestd' =>  $request->input('datestd'),
-            'codestd' =>  $request->input('codestd'),
-            'class_id' =>  $request->input('class_id'),
-        ];
-        if($request->hasFile('image_path')){
-                $file = $request->file('image_path');
-                $generImg = 'image'.time().'.'
-                .$request->namestd.'.'
-                .$file->extension();   
-                $file->move(public_path('images'), $generImg);
-                $data['image_path'] = $generImg;
-        }
-    
-       $student = StudentModel::create($data);   
-       $student->save();
-       return redirect()->route('admin.student.index');
+        $CreateStudent = $this->studentCreateUseCase->__invoke($request);
+
+       return redirect()->route('home');
         //dd($generImg); 
     }
     /**
@@ -74,10 +80,11 @@ class StudentController extends Controller
      */
     public function show(string $id)
     {
-        $classes = Classes::all();
-        $student = StudentModel::find($id);
+        $student = $this->studentShowUseCase->__invoke($id);
         //dd($student);
-        return view('students.detail',compact('student','classes'));
+        return Inertia::render('Student/StudentDetail',[
+            'student' => $student,
+        ]);
     }
 
     /**
@@ -86,8 +93,11 @@ class StudentController extends Controller
     public function edit(string $id)
     {
         $class = Classes::all();
-        $student = StudentModel::find($id);
-        return view('students.updatestd',compact('student','class'));
+        $student = StudentModel::with('classes')->find($id);
+        return Inertia::render('Student/EditStudent',[
+            'student' => $student,
+            'classes' => $class,
+        ]);
     }
 
     /**
@@ -95,22 +105,8 @@ class StudentController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $data = [
-                    'namestd' => $request->input('namestd'),
-                    'datestd' =>  $request->input('datestd'),
-                    'codestd' =>  $request->input('codestd'),
-                    'class_id' =>  $request->input('class_id'),
-        ];
-        if($request->hasFile('image_path')){
-            $file = $request->file('image_path');
-            $generImg = 'image'.time().'.'.$request->namestd.'.'.$file->extension();
-            $file->move(public_path('images'), $generImg);
-            $data['image_path'] = $generImg;
-        }
-        
-        $student = StudentModel::where('student_id',$id) 
-                ->update($data);
-        return redirect()->route('admin.student.index');
+        $UpdateStudent =$this->studentUpdateUseCase->__invoke($request, $id);
+        return redirect()->route('home');
     }
 
     /**
@@ -118,8 +114,7 @@ class StudentController extends Controller
      */
     public function destroy(string $id)
     {
-        $student = StudentModel::find($id);
-        $student->delete();
-     return redirect()->route('admin.student.index');
+        $student = $this->studentDeleteUseCase->__invoke($id);
+        return redirect()->route('home');
     }
 }
